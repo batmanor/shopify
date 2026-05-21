@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Curated catalog</p>
+    <h1>Products worth coming back to.</h1>
+    <p>Browse the collection, open a product for details, and tap the heart to keep favorites close.</p>
+</section>
+{% if products %}
+    <ul class="product-list">
+        {% for product in products %}
+            <li class="product-card">
+                <div class="product-card-header">
+                    <h2><a href="{% url 'products:detail' product.pk %}">{{ product.name }}</a></h2>
+                    {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
+                        {% if product.pk in favorite_product_ids %}
+                            <form action="{% url 'products:favorite_remove' product.pk %}" method="post">
+                                {% csrf_token %}
+                                <button class="heart-button is-active" type="submit" aria-label="Remove {{ product.name }} from favorites">❤️</button>
+                            </form>
+                        {% else %}
+                            <form action="{% url 'products:favorite_add' product.pk %}" method="post">
+                                {% csrf_token %}
+                                <button class="heart-button" type="submit" aria-label="Add {{ product.name }} to favorites">❤️</button>
+                            </form>
+                        {% endif %}
+                    {% elif not user.is_authenticated %}
+                        <a class="heart-button" href="{% url 'accounts:login' %}" aria-label="Login to add {{ product.name }} to favorites">❤️</a>
+                    {% endif %}
+                </div>
+                <p class="product-description">{{ product.description }}</p>
+                <div class="product-meta">
+                    <span class="price">${{ product.price }}</span>
+                    <span class="tag">{{ product.category }}</span>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="empty-state">
+        <h1>No products yet</h1>
+        <p>No products are available.</p>
+    </div>
+{% endif %}
+{% endblock %}

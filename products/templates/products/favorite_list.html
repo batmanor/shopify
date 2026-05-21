@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Favorites{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Saved products</p>
+        <h1>Favorites</h1>
+    </div>
+</div>
+{% if favorites %}
+    <ul class="product-list">
+        {% for favorite in favorites %}
+            <li class="product-card">
+                <div class="product-card-header">
+                    <h2><a href="{% url 'products:detail' favorite.product.pk %}">{{ favorite.product.name }}</a></h2>
+                    <form action="{% url 'products:favorite_remove' favorite.product.pk %}" method="post">
+                        {% csrf_token %}
+                        <button class="heart-button is-active" type="submit" aria-label="Remove {{ favorite.product.name }} from favorites">❤️</button>
+                    </form>
+                </div>
+                <p class="product-description">{{ favorite.product.description }}</p>
+                <div class="product-meta">
+                    <span class="price">${{ favorite.product.price }}</span>
+                    <span class="tag">{{ favorite.product.category }}</span>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="empty-state">
+        <h1>No favorites yet</h1>
+        <p>Tap a heart on any product to save it here.</p>
+    </div>
+{% endif %}
+{% endblock %}
